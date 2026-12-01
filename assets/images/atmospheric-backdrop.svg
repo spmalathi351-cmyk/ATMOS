@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none">
+  <defs>
+    <radialGradient id="orb1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 140) rotate(35) scale(240 160)">
+      <stop stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#080D19" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="orb2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(580 250) rotate(-25) scale(260 170)">
+      <stop stop-color="#8B5CF6" stop-opacity="0.2" />
+      <stop offset="1" stop-color="#080D19" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94A3B8" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="800" height="400" fill="#080D19" />
+  <rect width="800" height="400" fill="url(#grid)" />
+  <rect width="800" height="400" fill="url(#orb1)" />
+  <rect width="800" height="400" fill="url(#orb2)" />
+</svg>

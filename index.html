@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="ATMOS – Live Weather Intelligence Dashboard. Real-time atmospheric conditions, five-day forecast, and actionable daily weather insights powered by Open-Meteo."
+  />
+  <title>ATMOS – Live Weather Intelligence Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/atmos-favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./script.js" defer></script>
+</head>
+<body class="theme-default is-night">
+  <!-- Decorative atmospheric background layer -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-primary"></div>
+    <div class="ambient-orb orb-secondary"></div>
+    <div class="ambient-orb orb-accent"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Branded Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="./index.html" class="brand" aria-label="ATMOS Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="100%" stop-color="#A855F7" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="36" height="36" rx="11" fill="rgba(15, 23, 42, 0.9)" stroke="url(#logoGrad)" stroke-width="1.5" />
+              <circle cx="20" cy="17" r="5.5" fill="url(#logoGrad)" />
+              <path d="M10.5 26.5C13.3 23.2 16.5 22 20 22C23.5 22 26.7 23.2 29.5 26.5" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M13.5 30.5C15.5 28.8 17.7 28 20 28C22.3 28 24.5 28.8 26.5 30.5" stroke="#A855F7" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">ATMOS</span>
+            <span class="brand-sub">Weather Intelligence</span>
+          </span>
+        </a>
+
+        <div class="header-controls">
+          <div class="status-pill status-standby" id="liveStatusBadge" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text" id="liveStatusText">Standby</span>
+          </div>
+
+          <time class="current-date" id="currentDate" datetime=""></time>
+
+          <div class="unit-toggle" role="group" aria-label="Temperature unit">
+            <button
+              type="button"
+              class="unit-btn active"
+              id="unitCelsiusBtn"
+              data-unit="C"
+              aria-pressed="true"
+            >
+              °C
+            </button>
+            <button
+              type="button"
+              class="unit-btn"
+              id="unitFahrenheitBtn"
+              data-unit="F"
+              aria-pressed="false"
+            >
+              °F
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- Hero & City Search Section -->
+      <section class="hero-section" aria-labelledby="heroHeading">
+        <div class="hero-header">
+          <p class="hero-eyebrow">Live Atmospheric Telemetry</p>
+          <h1 class="hero-title" id="heroHeading">Understand the sky. Plan your day.</h1>
+          <p class="hero-subtitle">
+            Real-time meteorological conditions, five-day outlooks, and context-aware guidance powered by Open-Meteo.
+          </p>
+        </div>
+
+        <form class="search-form" id="searchForm" novalidate>
+          <div class="search-input-group">
+            <label class="sr-only" for="cityInput">Search city name</label>
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="cityInput"
+              name="city"
+              class="search-input"
+              placeholder="Search city (e.g., Chennai, Coimbatore, London, Tokyo)..."
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="80"
+              aria-describedby="searchFeedback"
+            />
+            <button type="submit" class="btn btn-primary search-submit-btn" id="searchBtn">
+              <span class="btn-label">Search</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-secondary location-btn" id="locationBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+            <span>Use My Location</span>
+          </button>
+        </form>
+
+        <p class="search-feedback" id="searchFeedback" role="status" aria-live="polite"></p>
+
+        <!-- Recent Searches -->
+        <section class="recent-searches" id="recentSearchesSection" aria-label="Recent searches" hidden>
+          <div class="recent-header">
+            <span class="recent-title">Recent Cities</span>
+            <button type="button" class="clear-history-btn" id="clearHistoryBtn">Clear</button>
+          </div>
+          <div class="recent-chips" id="recentChipsList"></div>
+        </section>
+      </section>
+
+      <!-- Empty State -->
+      <section class="state-card empty-state glass-card" id="emptyState" aria-labelledby="emptyTitle">
+        <div class="empty-illustration" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="emptySun" x1="30" y1="20" x2="78" y2="68" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="100%" stop-color="#A855F7" />
+              </linearGradient>
+            </defs>
+            <circle cx="52" cy="44" r="22" fill="url(#emptySun)" opacity="0.9" />
+            <path
+              d="M36 78H82C90.2843 78 97 71.2843 97 63C97 55.174 91.0053 48.7506 83.3569 48.0623C80.5831 37.6579 71.1066 30 59.8 30C46.3227 30 35.4 40.9227 35.4 54.4C35.4 55.1489 35.4337 55.8899 35.4998 56.6215C28.9838 58.1333 24 63.972 24 70.9C24 74.8212 27.1788 78 31.1 78H36Z"
+              fill="rgba(226, 232, 240, 0.14)"
+              stroke="#7DD3FC"
+              stroke-width="2"
+            />
+            <circle cx="94" cy="28" r="3" fill="#38BDF8" />
+            <circle cx="24" cy="36" r="2" fill="#A855F7" />
+          </svg>
+        </div>
+        <h2 class="state-title" id="emptyTitle">Ready for live atmospheric intelligence</h2>
+        <p class="state-description">
+          Search for any city above or share your browser location to retrieve real-time conditions, five-day forecasts, and solar timings.
+        </p>
+        <div class="quick-cities" aria-label="Quick city searches">
+          <span class="quick-label">Try searching:</span>
+          <button type="button" class="quick-city-chip" data-city="Chennai">Chennai</button>
+          <button type="button" class="quick-city-chip" data-city="Coimbatore">Coimbatore</button>
+          <button type="button" class="quick-city-chip" data-city="Bengaluru">Bengaluru</button>
+          <button type="button" class="quick-city-chip" data-city="Mumbai">Mumbai</button>
+        </div>
+      </section>
+
+      <!-- Loading State -->
+      <section class="state-card loading-state glass-card" id="loadingState" aria-live="polite" hidden>
+        <div class="loader-orbit" aria-hidden="true">
+          <span class="orbit-ring"></span>
+          <span class="orbit-core"></span>
+        </div>
+        <h2 class="state-title" id="loadingTitle">Fetching live atmospheric data...</h2>
+        <p class="state-description" id="loadingDescription">
+          Querying Open-Meteo telemetry and computing five-day forecast outlook.
+        </p>
+        <div class="skeleton-grid" aria-hidden="true">
+          <div class="skeleton-box skeleton-hero"></div>
+          <div class="skeleton-box skeleton-metric"></div>
+          <div class="skeleton-box skeleton-metric"></div>
+          <div class="skeleton-box skeleton-metric"></div>
+        </div>
+      </section>
+
+      <!-- Error State -->
+      <section class="state-card error-state glass-card" id="errorState" role="alert" hidden>
+        <div class="error-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <h2 class="state-title" id="errorTitle">Unable to retrieve weather data</h2>
+        <p class="state-description" id="errorMessage"></p>
+        <div class="error-actions">
+          <button type="button" class="btn btn-primary" id="retryBtn">Try Again</button>
+          <button type="button" class="btn btn-secondary" id="dismissErrorBtn">Back to Search</button>
+        </div>
+      </section>
+
+      <!-- Success Weather Dashboard -->
+      <div class="weather-content" id="weatherContent" hidden>
+        <!-- Top Grid: Main Current Weather + Insights -->
+        <div class="primary-grid">
+          <section class="current-weather-card glass-card" aria-labelledby="cityName">
+            <div class="current-top-bar">
+              <div class="location-heading">
+                <div class="location-title-row">
+                  <h2 class="city-name" id="cityName"></h2>
+                  <span class="day-night-badge" id="dayNightBadge"></span>
+                </div>
+                <p class="location-region" id="locationRegion"></p>
+                <p class="location-meta" id="locationMeta"></p>
+              </div>
+              <div class="updated-meta">
+                <span class="updated-label">Last Updated</span>
+                <span class="updated-value" id="lastUpdated"></span>
+              </div>
+            </div>
+
+            <div class="current-hero-row">
+              <div class="current-icon-stage" id="currentWeatherIcon" aria-hidden="true"></div>
+              <div class="current-temp-block">
+                <div class="temp-display">
+                  <span class="temp-value" id="currentTemp"></span>
+                  <span class="temp-unit" id="currentTempUnit"></span>
+                </div>
+                <p class="weather-condition" id="weatherCondition"></p>
+                <div class="temp-sub-stats">
+                  <span class="sub-stat">
+                    Feels like <strong id="feelsLikeTemp"></strong>
+                  </span>
+                  <span class="sub-stat-divider" aria-hidden="true">•</span>
+                  <span class="sub-stat" id="todayHighLow"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="insights-card glass-card" aria-labelledby="insightsHeading">
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4" />
+                    <path d="M12 18v4" />
+                    <path d="M4.93 4.93l2.83 2.83" />
+                    <path d="M16.24 16.24l2.83 2.83" />
+                    <path d="M2 12h4" />
+                    <path d="M18 12h4" />
+                    <circle cx="12" cy="12" r="4" />
+                  </svg>
+                </span>
+                <h2 class="section-heading" id="insightsHeading">Weather Insights</h2>
+              </div>
+              <span class="section-badge">Live Guidance</span>
+            </div>
+            <ul class="insights-list" id="insightsList"></ul>
+          </section>
+        </div>
+
+        <!-- Atmospheric Metrics Grid -->
+        <section class="metrics-section" aria-labelledby="metricsHeading">
+          <div class="section-header">
+            <h2 class="section-heading" id="metricsHeading">Atmospheric Metrics</h2>
+            <span class="section-caption" id="metricsTimezoneCaption"></span>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card glass-card">
+              <div class="metric-header">
+                <span class="metric-label">Humidity</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                  </svg>
+                </span>
+              </div>
+              <p class="metric-value" id="metricHumidity"></p>
+              <p class="metric-note" id="metricHumidityNote"></p>
+            </article>
+
+            <article class="metric-card glass-card">
+              <div class="metric-header">
+                <span class="metric-label">Wind Speed</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+                  </svg>
+                </span>
+              </div>
+              <p class="metric-value" id="metricWind"></p>
+              <p class="metric-note" id="metricWindNote"></p>
+            </article>
+
+            <article class="metric-card glass-card">
+              <div class="metric-header">
+                <span class="metric-label">Precipitation</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="16" y1="13" x2="16" y2="21" />
+                    <line x1="8" y1="13" x2="8" y2="21" />
+                    <line x1="12" y1="15" x2="12" y2="23" />
+                    <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" />
+                  </svg>
+                </span>
+              </div>
+              <p class="metric-value" id="metricPrecipitation"></p>
+              <p class="metric-note" id="metricPrecipitationNote"></p>
+            </article>
+
+            <article class="metric-card glass-card">
+              <div class="metric-header">
+                <span class="metric-label">Pressure</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                </span>
+              </div>
+              <p class="metric-value" id="metricPressure"></p>
+              <p class="metric-note" id="metricPressureNote"></p>
+            </article>
+
+            <article class="metric-card metric-solar-card glass-card">
+              <div class="metric-header">
+                <span class="metric-label">Solar Cycle</span>
+                <span class="metric-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 18a5 5 0 0 0-10 0" />
+                    <line x1="12" y1="2" x2="12" y2="9" />
+                    <line x1="4.22" y1="10.22" x2="5.64" y2="11.64" />
+                    <line x1="1" y1="18" x2="3" y2="18" />
+                    <line x1="21" y1="18" x2="23" y2="18" />
+                    <line x1="18.36" y1="11.64" x2="19.78" y2="10.22" />
+                    <line x1="23" y1="22" x2="1" y2="22" />
+                  </svg>
+                </span>
+              </div>
+              <div class="solar-times">
+                <div class="solar-item">
+                  <span class="solar-sub">Sunrise</span>
+                  <strong class="solar-value" id="metricSunrise"></strong>
+                </div>
+                <div class="solar-divider" aria-hidden="true"></div>
+                <div class="solar-item">
+                  <span class="solar-sub">Sunset</span>
+                  <strong class="solar-value" id="metricSunset"></strong>
+                </div>
+              </div>
+              <p class="metric-note" id="solarTimezoneNote"></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Five-Day Forecast -->
+        <section class="forecast-section" aria-labelledby="forecastHeading">
+          <div class="section-header">
+            <h2 class="section-heading" id="forecastHeading">Five-Day Forecast</h2>
+            <span class="section-caption">Daily temperature range &amp; outlook</span>
+          </div>
+          <div class="forecast-grid" id="forecastGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>ATMOS</strong>
+          <span>Live Weather Intelligence Dashboard • InternCircle Project 04</span>
+        </div>
+        <div class="footer-meta">
+          <span>
+            Data by
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo API</a>
+          </span>
+          <span aria-hidden="true">•</span>
+          <span>Pure HTML5, CSS3 &amp; ES6+ JavaScript</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
