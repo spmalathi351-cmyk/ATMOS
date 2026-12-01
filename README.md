@@ -163,14 +163,6 @@ Add actual screenshots of the completed application here:
 
 ATMOS can be deployed using GitHub Pages.
 
-1. Open the GitHub repository.
-2. Navigate to **Settings → Pages**.
-3. Select **Deploy from a branch**.
-4. Choose the `main` branch.
-5. Select `/ (root)`.
-6. Click **Save**.
-7. Wait for GitHub Pages to publish the website.
-
 ## Credits
 
 - **Weather Data:** [Open-Meteo](https://open-meteo.com/)
